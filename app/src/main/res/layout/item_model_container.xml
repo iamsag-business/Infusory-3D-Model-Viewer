@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@android:color/transparent"
+    android:padding="3dp"
+    android:clipChildren="false"
+    android:clipToPadding="false"
+    android:elevation="6dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:clipChildren="false"
+        android:clipToPadding="false">
+
+        <!-- Model header -->
+        <LinearLayout
+            android:id="@+id/model_header"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingStart="13dp"
+            android:paddingEnd="5dp"
+            android:background="@drawable/bg_model_header">
+
+            <TextView
+                android:id="@+id/model_title"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:gravity="center_vertical"
+                android:text="MODEL NAME"
+                android:textColor="#FFFFFF"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                android:letterSpacing="0.04"
+                android:maxLines="1"
+                android:ellipsize="end" />
+
+            <Button
+                android:id="@+id/close_model"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:padding="0dp"
+                android:gravity="center"
+                android:text="×"
+                android:textSize="21sp"
+                android:textColor="#FF8292"
+                android:background="@drawable/bg_model_close"
+                android:backgroundTint="@null"
+                android:stateListAnimator="@null"
+                android:insetTop="0dp"
+                android:insetBottom="0dp" />
+
+        </LinearLayout>
+
+        <!-- Model actions -->
+        <LinearLayout
+            android:id="@+id/model_actions"
+            android:layout_width="match_parent"
+            android:layout_height="42dp"
+            android:layout_marginTop="4dp"
+            android:orientation="horizontal"
+            android:gravity="center"
+            android:padding="4dp"
+            android:background="@drawable/bg_model_actions">
+
+            <Button
+                android:id="@+id/interaction_toggle"
+                android:layout_width="0dp"
+                android:layout_height="34dp"
+                android:layout_weight="1"
+                android:layout_marginEnd="4dp"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:paddingHorizontal="4dp"
+                android:gravity="center"
+                android:text="Rotate / Zoom"
+                android:textSize="10sp"
+                android:textStyle="bold"
+                android:textAllCaps="false"
+                android:textColor="#DCEBFF"
+                android:background="@drawable/bg_model_button"
+                android:backgroundTint="@null"
+                android:stateListAnimator="@null"
+                android:insetTop="0dp"
+                android:insetBottom="0dp" />
+
+            <Button
+                android:id="@+id/labels_toggle"
+                android:layout_width="0dp"
+                android:layout_height="34dp"
+                android:layout_weight="1"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:paddingHorizontal="4dp"
+                android:gravity="center"
+                android:text="Labels: OFF"
+                android:textSize="10sp"
+                android:textStyle="bold"
+                android:textAllCaps="false"
+                android:textColor="#C3CEDD"
+                android:background="@drawable/bg_model_button_secondary"
+                android:backgroundTint="@null"
+                android:stateListAnimator="@null"
+                android:insetTop="0dp"
+                android:insetBottom="0dp" />
+
+        </LinearLayout>
+
+        <!-- Transparent 3D rendering area -->
+        <FrameLayout
+            android:id="@+id/model_render_area"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:background="@android:color/transparent"
+            android:clipChildren="false"
+            android:clipToPadding="false" />
+
+        <!-- Footer -->
+        <LinearLayout
+            android:id="@+id/model_footer"
+            android:layout_width="match_parent"
+            android:layout_height="28dp"
+            android:layout_marginTop="3dp"
+            android:gravity="center"
+            android:orientation="horizontal"
+            android:background="@drawable/bg_model_footer">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="↔  Drag to move     •     Pinch to resize"
+                android:textColor="#9EADC2"
+                android:textSize="9sp"
+                android:letterSpacing="0.02" />
+
+        </LinearLayout>
+
+    </LinearLayout>
+
+</FrameLayout>
