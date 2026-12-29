@@ -51,25 +51,20 @@ class MainActivity : Activity() {
     private lateinit var uiHelper: UiHelper
     private lateinit var displayHelper: DisplayHelper
 
-    // Shared Filament rendering engine
     private lateinit var engine: Engine
     private lateinit var renderer: Renderer
 
-    // Shared GLB loading components
     private lateinit var materialProvider: UbershaderProvider
     private lateinit var assetLoader: AssetLoader
     private lateinit var resourceLoader: ResourceLoader
 
-    // Rendering surface
     private var swapChain: SwapChain? = null
 
-    // Model containers
     private lateinit var modelOverlay: FrameLayout
     private val modelInstances = mutableListOf<ModelInstance>()
 
     private var fpsFrameCount = 0
     private var fpsWindowStartNanos = 0L
-    // Gesture modes
     private enum class GestureMode {
         NONE,
         MOVE_CONTAINER,
@@ -78,7 +73,6 @@ class MainActivity : Activity() {
         ZOOM_MODEL
     }
 
-    // Frame rendering
     private val frameCallback = object : ChoreographerHelper() {
 
         override fun onFrame(frameTimeNanos: Long) {
@@ -100,7 +94,6 @@ class MainActivity : Activity() {
 
                     renderer.endFrame()
 
-                    // Count successfully rendered frames.
                     fpsFrameCount++
 
                     if (fpsWindowStartNanos == 0L) {
@@ -110,7 +103,6 @@ class MainActivity : Activity() {
                     val elapsedNanos =
                         frameTimeNanos - fpsWindowStartNanos
 
-                    // Update FPS once every second.
                     if (elapsedNanos >= 1_000_000_000L) {
 
                         val fps = (
@@ -145,20 +137,14 @@ class MainActivity : Activity() {
         surfaceView = findViewById(R.id.filament_surface)
 
         setupSafeArea()
+        initializeFilament()
+        configureSurface()
         setupModelContainers()
 
-        initializeFilament()
-        loadAllModels()
-        setupModelControls()
-        configureSurface()
-
         modelOverlay.post {
-            updateModelViewports(
-                surfaceView.height
-            )
+            updateModelViewports(surfaceView.height)
         }
     }
-
 
     private fun setupSafeArea() {
 
@@ -265,7 +251,6 @@ class MainActivity : Activity() {
 
             loadAllModels()
             setupModelControls()
-            configureSurface()
 
             modelOverlay.post {
                 refreshOverlappingPanelUi()
@@ -277,11 +262,9 @@ class MainActivity : Activity() {
 
         displayHelper = DisplayHelper(this)
 
-        // Create the shared Filament engine and renderer
         engine = Engine.create()
         renderer = engine.createRenderer()
 
-        // Initialize GLB model loading
         materialProvider = UbershaderProvider(engine)
 
         assetLoader = AssetLoader(
@@ -319,7 +302,6 @@ class MainActivity : Activity() {
 
                 modelTitle.text = name
 
-                // Load the GLB file.
                 val modelBytes = assets.open(filePath).use {
                     it.readBytes()
                 }
@@ -335,13 +317,6 @@ class MainActivity : Activity() {
                 val partLabels = asset.entities.toList().mapNotNull { entity: Int ->
 
                     val extrasJson = asset.getExtras(entity)
-
-                    if (!extrasJson.isNullOrBlank()) {
-                        android.util.Log.d(
-                            "ModelLabels",
-                            "$name | Node: ${asset.getName(entity)} | Extras: $extrasJson"
-                        )
-                    }
 
                     if (extrasJson.isNullOrBlank()) {
                         return@mapNotNull null
@@ -380,16 +355,13 @@ class MainActivity : Activity() {
                 val modelScene = engine.createScene()
                 modelScene.addEntities(asset.entities)
 
-                // Create an independent camera.
                 val modelCameraEntity = EntityManager.get().create()
                 val modelCamera = engine.createCamera(modelCameraEntity)
 
-                // Create an independent Filament view.
                 val modelView = engine.createView()
                 modelView.scene = modelScene
                 modelView.camera = modelCamera
 
-                // Add lighting to this model's scene.
                 val modelLightEntity = EntityManager.get().create()
 
                 LightManager.Builder(LightManager.Type.SUN)
@@ -401,7 +373,6 @@ class MainActivity : Activity() {
 
                 modelScene.addEntity(modelLightEntity)
 
-                // Read the model's bounding box.
                 val center = asset.boundingBox.center
                 val halfExtent = asset.boundingBox.halfExtent
 
@@ -412,7 +383,6 @@ class MainActivity : Activity() {
                     0.1
                 )
 
-                // Store everything belonging to this model.
                 val instance = ModelInstance(
                     name = name,
                     asset = asset,
@@ -453,11 +423,6 @@ class MainActivity : Activity() {
                 )
 
                 labelOverlay.visibility = View.GONE
-
-                android.util.Log.d(
-                    "ModelLabels",
-                    "$name: extracted ${partLabels.size} labels"
-                )
 
                 asset.releaseSourceData()
 
@@ -566,7 +531,6 @@ class MainActivity : Activity() {
 
                 MotionEvent.ACTION_DOWN -> {
 
-                    // Make the touched model container active.
                     bringModelToFront(instance)
 
                     startRawX = event.rawX
@@ -799,7 +763,6 @@ class MainActivity : Activity() {
             val width = renderArea.width
             val height = renderArea.height
 
-            // Filament's viewport origin is at the bottom-left.
             val bottom = surfaceHeight - (top + height)
 
             instance.view.viewport = Viewport(
@@ -921,7 +884,6 @@ class MainActivity : Activity() {
 
     private fun refreshOverlappingPanelUi() {
 
-        // modelInstances is ordered from back to front.
         modelInstances.forEachIndexed { index, instance ->
 
             val area = instance.renderArea
@@ -930,7 +892,6 @@ class MainActivity : Activity() {
                 return@forEachIndexed
             }
 
-            // Get this model's screen coordinates.
             val location = IntArray(2)
             area.getLocationOnScreen(location)
 
@@ -939,7 +900,6 @@ class MainActivity : Activity() {
             val right = left + area.width
             val bottom = top + area.height
 
-            // Check every model positioned above this one.
             val modelsAbove = modelInstances.drop(index + 1)
 
             fun isCoveredByModelAbove(
@@ -983,7 +943,6 @@ class MainActivity : Activity() {
                 }
             }
 
-            // Check whether this model's label area is covered.
             val labelOverlay = instance.labelOverlay
 
             if (labelOverlay != null) {
@@ -1012,7 +971,6 @@ class MainActivity : Activity() {
                 }
             }
 
-            // Update this model's panel sections.
             val parent = instance.renderArea.parent as? ViewGroup
                 ?: return@forEachIndexed
 
@@ -1020,7 +978,6 @@ class MainActivity : Activity() {
 
                 val child = parent.getChildAt(i)
 
-                // Never hide the actual 3D rendering area.
                 if (child === instance.renderArea) continue
 
                 val covered = isCoveredByModelAbove(child)
@@ -1151,12 +1108,10 @@ class ModelLabelOverlay(
                 worldMatrix
             )
 
-            // Node world position.
             val worldX = worldMatrix[12].toDouble()
             val worldY = worldMatrix[13].toDouble()
             val worldZ = worldMatrix[14].toDouble()
 
-            // World position -> camera view position.
             val viewX =
                 viewMatrix[0] * worldX +
                         viewMatrix[4] * worldY +
@@ -1175,7 +1130,6 @@ class ModelLabelOverlay(
                         viewMatrix[10] * worldZ +
                         viewMatrix[14]
 
-            // Camera position -> clip position.
             val clipX =
                 projectionMatrix[0] * viewX +
                         projectionMatrix[4] * viewY +
@@ -1200,7 +1154,6 @@ class ModelLabelOverlay(
                         projectionMatrix[11] * viewZ +
                         projectionMatrix[15]
 
-            // Ignore points behind the camera.
             if (clipW <= 0.001) {
                 return@forEach
             }
@@ -1209,7 +1162,6 @@ class ModelLabelOverlay(
             val ndcY = clipY / clipW
             val ndcZ = clipZ / clipW
 
-            // Ignore points outside the camera's visible area.
             if (ndcX !in -1.0..1.0 ||
                 ndcY !in -1.0..1.0 ||
                 ndcZ !in -1.0..1.0
@@ -1217,7 +1169,6 @@ class ModelLabelOverlay(
                 return@forEach
             }
 
-            // Convert normalized coordinates to overlay pixels.
             val anchorX =
                 ((ndcX + 1.0) * 0.5 * width).toFloat()
 
@@ -1227,7 +1178,6 @@ class ModelLabelOverlay(
             val textWidth = textPaint.measureText(label.text)
             val boxWidth = textWidth + padding * 2
 
-            // Place label to the right, or left if necessary.
             var boxLeft = anchorX + offset
 
             if (boxLeft + boxWidth > width) {
@@ -1252,7 +1202,6 @@ class ModelLabelOverlay(
                 boxTop + boxHeight
             )
 
-            // Connector line.
             val connectorX =
                 if (boxLeft > anchorX) boxLeft
                 else boxLeft + boxWidth
@@ -1274,7 +1223,6 @@ class ModelLabelOverlay(
                 dotPaint
             )
 
-            // Label background.
             canvas.drawRoundRect(
                 labelRect,
                 5f * density,
@@ -1282,7 +1230,6 @@ class ModelLabelOverlay(
                 backgroundPaint
             )
 
-            // Label text.
             val baseline =
                 boxTop + boxHeight / 2 -
                         (textPaint.ascent() + textPaint.descent()) / 2
